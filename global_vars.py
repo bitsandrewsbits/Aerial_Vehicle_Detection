@@ -1,7 +1,9 @@
 DATA_ROOT_DIRNAME = "data"
+
 DATASET_ROOT_DIRNAME = "dataset"
 DATASET_IMAGES_DIRNAME = "images"
 DATASET_LABELS_DIRNAME = "labels"
+
 VIDEOS_URLS = {
 	"train": [
 		"https://www.pexels.com/download/video/8968356/", 
@@ -14,4 +16,6 @@ VIDEOS_URLS = {
 	]
 }
 DATASETS_VIDEOS_FILENAMES_CONFIG = "datasets_videos_filenames.json"
+
+MODELS_DIRNAME = "models"
 VEHICLE_DETECTION_MODEL_NAME = "yolo26n.pt"
