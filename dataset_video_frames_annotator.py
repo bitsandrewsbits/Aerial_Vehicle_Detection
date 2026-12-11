@@ -21,6 +21,8 @@ class Dataset_Videos_Frames_YOLO_Annotator:
     def main(self):
         self.download_detection_model()
         self.load_model_from_disk()
+        self.model_classIDs_to_classes = self.get_model_classIDs_to_classes()
+
         for dataset_type in self.dataset_types:
             self.dataset_images_labeling(dataset_type)
 
@@ -45,17 +47,21 @@ class Dataset_Videos_Frames_YOLO_Annotator:
         dataset_images_labels_path = self.dataset_root_path / gv.DATASET_LABELS_DIRNAME / dataset_type
         dataset_images_labels_path.mkdir(parents = True, exist_ok = True)
 
-        dataset_type_images_path = self.dataset_images_path / dataset_type
-        image_names = os.listdir(dataset_type_images_path)
-        for image_name in image_names:
-            image_path = dataset_type_images_path / image_name
-            model_inference = self.get_model_inference(image_path)
-            detect_objs_classes_bounding_boxes = self.get_detect_objs_classes_bounding_boxes(
-                model_inference.boxes
-            )
-            image_annotation_filename = self.get_annotation_filename(image_name)
-            image_annotation_path = dataset_images_labels_path / image_annotation_filename
-            self.write_image_annotation(image_annotation_path, detect_objs_classes_bounding_boxes)
+        if os.listdir(dataset_images_labels_path) != []:
+            print(f"[WARN] Labels dir with annotations for {dataset_type}-dataset already existed!")
+        else:
+            print(f"[INFO] Creating labels dir from {dataset_type}-dataset images...")
+            dataset_type_images_path = self.dataset_images_path / dataset_type
+            image_names = os.listdir(dataset_type_images_path)
+            for image_name in image_names:
+                image_path = dataset_type_images_path / image_name
+                model_inference = self.get_model_inference(image_path)
+                detect_objs_classes_bounding_boxes = self.get_detect_objs_classes_bounding_boxes(
+                    model_inference.boxes
+                )
+                image_annotation_filename = self.get_annotation_filename(image_name)
+                image_annotation_path = dataset_images_labels_path / image_annotation_filename
+                self.write_image_annotation(image_annotation_path, detect_objs_classes_bounding_boxes)
 
     def get_model_inference(self, image_path: Path):
         model_inference_result = self.detection_model(image_path)
@@ -83,6 +89,10 @@ class Dataset_Videos_Frames_YOLO_Annotator:
                 one_bbox_annotation_elems += bboxes_coordinates_rounded_str
                 one_bbox_annotation_str = " ".join(one_bbox_annotation_elems) + '\n'
                 iaf.write(one_bbox_annotation_str)
+
+    def get_model_classIDs_to_classes(self) -> dict:
+        model_detection_classes = self.detection_model.names
+        return model_detection_classes
 
 if __name__ == "__main__":
     vf_annotator = Dataset_Videos_Frames_YOLO_Annotator()
