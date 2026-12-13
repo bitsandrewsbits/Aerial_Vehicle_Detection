@@ -19,3 +19,6 @@ DATASETS_VIDEOS_FILENAMES_CONFIG = "datasets_videos_filenames.json"
 
 MODELS_DIRNAME = "models"
 VEHICLE_DETECTION_MODEL_NAME = "yolo26n.pt"
+COCO_VEHICLE_CLASSES = ["car", "motorcycle", "bus", "truck"]
+TARGET_VEHICLE_CLASS = "vehicle"
+TARGET_VEHICLE_CLASS_ID = "0"
