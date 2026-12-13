@@ -17,11 +17,13 @@ class Dataset_Videos_Frames_YOLO_Annotator:
         self.dataset_types = os.listdir(self.dataset_images_path)
         self.models_dir_path = Path(gv.MODELS_DIRNAME)
         self.detection_model = object
+        self.coco_vehicle_classIDs_to_target_classID = {}
 
     def main(self):
         self.download_detection_model()
         self.load_model_from_disk()
         self.model_classIDs_to_classes = self.get_model_classIDs_to_classes()
+        self.map_coco_vehicle_classIDs_to_target_vehicle_classID()
 
         for dataset_type in self.dataset_types:
             self.dataset_images_labeling(dataset_type)
@@ -61,7 +63,7 @@ class Dataset_Videos_Frames_YOLO_Annotator:
                 )
                 image_annotation_filename = self.get_annotation_filename(image_name)
                 image_annotation_path = dataset_images_labels_path / image_annotation_filename
-                self.write_image_annotation(image_annotation_path, detect_objs_classes_bounding_boxes)
+                self.write_image_vehicle_annotation(image_annotation_path, detect_objs_classes_bounding_boxes)
 
     def get_model_inference(self, image_path: Path):
         model_inference_result = self.detection_model(image_path)
@@ -79,20 +81,29 @@ class Dataset_Videos_Frames_YOLO_Annotator:
         image_annotation_filename = f"{image_filename_without_ext}.txt"
         return image_annotation_filename
 
-    def write_image_annotation(self, img_annotation_path: Path, img_annotation: dict):
+    def write_image_vehicle_annotation(self, img_annotation_path: Path, img_annotation: dict):
         bboxes_classes = img_annotation["classes"]
         bboxes_coordinates = img_annotation["bboxes"]
         with open(img_annotation_path, "wt") as iaf:
             for bbox_class, image_bbox in zip(bboxes_classes, bboxes_coordinates):
-                bboxes_coordinates_rounded_str = [str(round(bbox_crdinat, 4)) for bbox_crdinat in image_bbox]
-                one_bbox_annotation_elems = [str(int(bbox_class))]
-                one_bbox_annotation_elems += bboxes_coordinates_rounded_str
-                one_bbox_annotation_str = " ".join(one_bbox_annotation_elems) + '\n'
-                iaf.write(one_bbox_annotation_str)
+                bbox_class_annotation_elem = [str(int(bbox_class))]
+                if bbox_class_annotation_elem[0] in self.coco_vehicle_classIDs_to_target_classID.keys():
+                    target_bbox_class_annotation_elem = [
+                        self.coco_vehicle_classIDs_to_target_classID[bbox_class_annotation_elem[0]]
+                    ]
+                    bboxes_coordinates_rounded_str = [str(round(bbox_crdinat, 4)) for bbox_crdinat in image_bbox]
+                    all_annotation_elems = target_bbox_class_annotation_elem + bboxes_coordinates_rounded_str
+                    one_bbox_annotation_str = " ".join(all_annotation_elems) + '\n'
+                    iaf.write(one_bbox_annotation_str)
 
     def get_model_classIDs_to_classes(self) -> dict:
         model_detection_classes = self.detection_model.names
         return model_detection_classes
+
+    def map_coco_vehicle_classIDs_to_target_vehicle_classID(self):
+        for coco_classID, coco_class in self.model_classIDs_to_classes.items():
+            if coco_class in gv.COCO_VEHICLE_CLASSES:
+                self.coco_vehicle_classIDs_to_target_classID[str(coco_classID)] = gv.TARGET_VEHICLE_CLASS_ID
 
 if __name__ == "__main__":
     vf_annotator = Dataset_Videos_Frames_YOLO_Annotator()
