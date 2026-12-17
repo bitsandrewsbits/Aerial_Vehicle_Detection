@@ -22,3 +22,6 @@ VEHICLE_DETECTION_MODEL_NAME = "yolo26n.pt"
 COCO_VEHICLE_CLASSES = ["car", "motorcycle", "bus", "truck"]
 TARGET_VEHICLE_CLASS = "vehicle"
 TARGET_VEHICLE_CLASS_ID = "0"
+
+ARCHIVED_DATASETS_ROOT_DIRNAME = "archived_datasets"
+ARCHIVED_DATASET_FILENAME = "vehicle_detection_dataset"
