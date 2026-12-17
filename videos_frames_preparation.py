@@ -3,6 +3,7 @@
 import cv2
 import numpy as np
 from pathlib import Path
+import os
 
 import video_files_downloading as vfd
 import global_vars as gv
@@ -15,13 +16,17 @@ class Dataset_Videos_Frames_Decompositor:
 
 	def main(self):
 		self.create_main_dataset_dirs()
-		print("[INFO] Videos decomposing by frames...")
 		for dataset_type, video_pathes in self.video_pathes.items():
 			dataset_type_dir_path = self.dataset_images_path / dataset_type
-			dataset_type_dir_path.mkdir(parents = True, exist_ok = True)
-			self.frames_counter = 0
-			for video_path in video_pathes:
-				self.decompose_video_to_frames(video_path, dataset_type_dir_path)
+			if os.listdir(dataset_type_dir_path) != []:
+				print(f"[WARN] Images dir for {dataset_type}-dataset already existed!")
+			else:
+				print(f"[INFO] Creating images(frames) dir for {dataset_type}-dataset images...")
+				dataset_type_dir_path.mkdir(parents = True, exist_ok = True)
+				print("[INFO] Videos decomposing by frames...")
+				self.frames_counter = 0
+				for video_path in video_pathes:
+					self.decompose_video_to_frames(video_path, dataset_type_dir_path)
 
 	def create_main_dataset_dirs(self):
 		print("[INFO] Creating root and images dataset dirs...")
