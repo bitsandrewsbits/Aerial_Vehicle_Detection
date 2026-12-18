@@ -18,12 +18,11 @@ class Dataset_Videos_Frames_Decompositor:
 		self.create_main_dataset_dirs()
 		for dataset_type, video_pathes in self.video_pathes.items():
 			dataset_type_dir_path = self.dataset_images_path / dataset_type
+			dataset_type_dir_path.mkdir(parents = True, exist_ok = True)
 			if os.listdir(dataset_type_dir_path) != []:
 				print(f"[WARN] Images dir for {dataset_type}-dataset already existed!")
 			else:
-				print(f"[INFO] Creating images(frames) dir for {dataset_type}-dataset images...")
-				dataset_type_dir_path.mkdir(parents = True, exist_ok = True)
-				print("[INFO] Videos decomposing by frames...")
+				print(f"[INFO] Videos decomposing by frames for {dataset_type}-dataset...")
 				self.frames_counter = 0
 				for video_path in video_pathes:
 					self.decompose_video_to_frames(video_path, dataset_type_dir_path)
@@ -41,11 +40,12 @@ class Dataset_Videos_Frames_Decompositor:
 			read_frame_success, frame = video.read()
 			if read_frame_success:
 				self.frames_counter += 1
-				self.save_frame_as_image(
-					frame = frame,
-					frames_counter = self.frames_counter,
-					video_frames_path = video_frames_path
-				)
+				if self.frames_counter % gv.VIDEO_FRAME_EXTRACT_PERIOD_FOR_DATASET == 0:
+					self.save_frame_as_image(
+						frame = frame,
+						frames_counter = self.frames_counter,
+						video_frames_path = video_frames_path
+					)
 			elif not read_frame_success:
 				print("Video was finished!")
 				break
